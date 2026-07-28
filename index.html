@@ -495,6 +495,148 @@
     .checkbox-group { grid-template-columns: 1fr; }
   }
 
+  /* ---- Work History tab builder ---- */
+  .wh-builder { margin-top: 4px; }
+
+  .wh-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .wh-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--panel-alt);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-300);
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+
+  .wh-tab:hover { border-color: var(--ink-500); }
+
+  .wh-tab.active {
+    border-color: var(--amber-500);
+    background: rgba(201, 130, 31, 0.1);
+    color: var(--ink-100);
+  }
+
+  .wh-tab-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-500);
+  }
+
+  .wh-tab.active .wh-tab-num { color: var(--amber-500); }
+
+  .wh-tab-label {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wh-tab-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ink-500);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .wh-tab-remove:hover { background: var(--danger-bg); color: var(--danger); }
+
+  .wh-add-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1.5px dashed var(--line);
+    background: transparent;
+    color: var(--ink-300);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .wh-add-tab:hover { border-color: var(--amber-500); color: var(--amber-500); }
+
+  .wh-panel {
+    background: var(--panel-alt);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+  }
+
+  .wh-panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .wh-panel-grid .field.full { grid-column: 1 / -1; }
+
+  .wh-current-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-300);
+    margin-top: 8px;
+    cursor: pointer;
+  }
+
+  .wh-current-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--amber-500);
+    flex-shrink: 0;
+  }
+
+  .wh-panel-footer {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .wh-remove-role-btn {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 4px;
+  }
+
+  .wh-remove-role-btn:hover { text-decoration: underline; }
+
+  @media (max-width: 560px) {
+    .wh-panel-grid { grid-template-columns: 1fr; }
+    .wh-tab-label { max-width: 100px; }
+  }
+
   .progress-bar-wrap {
     position: sticky;
     top: 0;
@@ -1105,10 +1247,14 @@
       <div class="section" data-step="4">
         <div class="section-title"><span class="section-number">4</span><span data-i18n="s3_title">Experience &amp; Background</span></div>
         <div class="field-grid single">
-          <div class="field">
-            <label for="workHistory"><span data-i18n="label_workHistory">Work History</span><span class="req">*</span></label>
-            <p class="help-text" data-i18n="help_workHistory">List your recent roles: job title, employer, dates, and main duties. One per line is fine.</p>
-            <textarea id="workHistory" name="workHistory" required rows="5"></textarea>
+          <div class="field full">
+            <label><span data-i18n="label_workHistory">Work History</span><span class="req">*</span></label>
+            <p class="help-text" data-i18n="help_workHistory">Add each job separately using the tabs below — one tab per role gives us far better information than a single paragraph.</p>
+            <div class="wh-builder">
+              <div class="wh-tabs" id="workHistoryTabs"></div>
+              <div class="wh-panels" id="workHistoryPanels"></div>
+            </div>
+            <textarea id="workHistory" name="workHistory" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;" aria-hidden="true" tabindex="-1"></textarea>
           </div>
           <div class="field">
             <label><span data-i18n="label_keySkills">Key Skills</span><span class="req">*</span></label>
@@ -1387,7 +1533,24 @@
       radio_no: "No",
       radio_depends: "Depends on location/terms",
       label_workHistory: "Work History",
-      help_workHistory: "List your recent roles: job title, employer, dates, and main duties. One per line is fine.",
+      help_workHistory: "Add each job separately using the tabs below \u2014 one tab per role gives us far better information than a single paragraph.",
+      wh_roleTab: "Role {n}",
+      wh_addRole: "Add role",
+      wh_removeRole: "Remove this role",
+      wh_jobTitle: "Job Title",
+      wh_ph_jobTitle: "e.g. Welder",
+      wh_employer: "Employer",
+      wh_ph_employer: "e.g. BOSAI Minerals Group",
+      wh_location: "Location",
+      wh_ph_location: "e.g. Linden, Region 10",
+      wh_startDate: "Start Date",
+      wh_endDate: "End Date",
+      wh_currentRole: "I currently work here",
+      wh_currentLabel: "Present",
+      wh_duties: "Main Duties & Achievements",
+      wh_help_duties: "Be specific \u2014 equipment used, team size, safety record, output, or results.",
+      wh_ph_duties: "e.g. Operated overhead crane to move steel loads up to 20 tons; kept a zero-incident safety record; trained 2 new operators.",
+      err_workHistoryRequired: "Please complete job title, employer, and main duties for each role you've added (or remove any unfinished tab).",
       label_keySkills: "Key Skills",
       help_keySkills: "e.g. welding, heavy equipment operation, food safety, inventory management, electrical work",
       label_certifications: "Certifications &amp; Licenses",
@@ -1534,7 +1697,24 @@
       radio_no: "No",
       radio_depends: "Depende de la ubicaci\u00f3n/condiciones",
       label_workHistory: "Historial laboral",
-      help_workHistory: "Enumere sus puestos recientes: cargo, empleador, fechas y funciones principales. Uno por l\u00ednea est\u00e1 bien.",
+      help_workHistory: "Agregue cada empleo por separado usando las pesta\u00f1as de abajo \u2014 una pesta\u00f1a por puesto nos da informaci\u00f3n mucho mejor que un solo p\u00e1rrafo.",
+      wh_roleTab: "Puesto {n}",
+      wh_addRole: "Agregar puesto",
+      wh_removeRole: "Eliminar este puesto",
+      wh_jobTitle: "Cargo",
+      wh_ph_jobTitle: "ej. Soldador",
+      wh_employer: "Empleador",
+      wh_ph_employer: "ej. BOSAI Minerals Group",
+      wh_location: "Ubicaci\u00f3n",
+      wh_ph_location: "ej. Linden, Regi\u00f3n 10",
+      wh_startDate: "Fecha de inicio",
+      wh_endDate: "Fecha de finalizaci\u00f3n",
+      wh_currentRole: "Trabajo aqu\u00ed actualmente",
+      wh_currentLabel: "Actualidad",
+      wh_duties: "Funciones y logros principales",
+      wh_help_duties: "Sea espec\u00edfico \u2014 equipo utilizado, tama\u00f1o del equipo, historial de seguridad, resultados.",
+      wh_ph_duties: "ej. Oper\u00e9 una gr\u00faa a\u00e9rea para mover cargas de acero de hasta 20 toneladas; mantuve un historial de seguridad sin incidentes; capacit\u00e9 a 2 nuevos operadores.",
+      err_workHistoryRequired: "Complete el cargo, el empleador y las funciones principales de cada puesto agregado (o elimine cualquier pesta\u00f1a incompleta).",
       label_keySkills: "Habilidades clave",
       help_keySkills: "ej. soldadura, operaci\u00f3n de equipo pesado, seguridad alimentaria, gesti\u00f3n de inventario, trabajo el\u00e9ctrico",
       label_certifications: "Certificaciones y licencias",
@@ -1845,7 +2025,303 @@
     }
   }, true);
 
+  // ---- Work History: structured tab builder ----
+  // Instead of one free-text box, applicants fill in a small set of
+  // guided fields per role (title, employer, dates, duties) behind a
+  // tab per job. Everything is flattened into the hidden #workHistory
+  // textarea on every change, so the Sheet / resume-PDF pipeline on
+  // the backend needs no changes at all.
+  const WH_MAX_ENTRIES = 8;
+  const workHistoryTabsEl = document.getElementById('workHistoryTabs');
+  const workHistoryPanelsEl = document.getElementById('workHistoryPanels');
+  const workHistoryHiddenField = document.getElementById('workHistory');
+  let workEntries = [];
+  let workActiveIndex = 0;
 
+  function makeEmptyWorkEntry() {
+    return { jobTitle: '', employer: '', location: '', start: '', end: '', current: false, duties: '' };
+  }
+
+  function whText(key) {
+    const dict = translations[currentLang] || translations.en;
+    return (dict[key] !== undefined ? dict[key] : translations.en[key]) || '';
+  }
+
+  function whFieldRow(labelText, requiredMark, optionalMark, inputEl) {
+    const field = document.createElement('div');
+    field.className = 'field';
+    const label = document.createElement('label');
+    label.textContent = labelText;
+    if (requiredMark) {
+      const req = document.createElement('span');
+      req.className = 'req';
+      req.textContent = '*';
+      label.appendChild(req);
+    }
+    if (optionalMark) {
+      const opt = document.createElement('span');
+      opt.className = 'optional';
+      opt.textContent = optionalMark;
+      label.appendChild(opt);
+    }
+    field.appendChild(label);
+    return { field, label };
+  }
+
+  function formatWorkHistoryText() {
+    const lines = [];
+    workEntries.forEach((entry) => {
+      if (!entry.jobTitle.trim() && !entry.employer.trim() && !entry.duties.trim()) return;
+      const endLabel = entry.current ? whText('wh_currentLabel') : entry.end;
+      const dateRange = [entry.start, endLabel].filter(Boolean).join(' \u2013 ');
+      let header = [entry.jobTitle.trim(), entry.employer.trim()].filter(Boolean).join(' \u2014 ');
+      if (entry.location.trim()) header += ' (' + entry.location.trim() + ')';
+      if (dateRange) header += ' [' + dateRange + ']';
+      if (header) lines.push(header);
+      if (entry.duties.trim()) lines.push(entry.duties.trim());
+      lines.push('');
+    });
+    return lines.join('\n').trim();
+  }
+
+  function syncWorkHistoryHiddenField() {
+    workHistoryHiddenField.value = formatWorkHistoryText();
+  }
+
+  function updateTabLabel(index) {
+    const tab = workHistoryTabsEl.querySelector('.wh-tab[data-index="' + index + '"] .wh-tab-label');
+    if (!tab) return;
+    const entry = workEntries[index];
+    tab.textContent = entry.jobTitle.trim() || whText('wh_roleTab').replace('{n}', index + 1);
+  }
+
+  function setActiveWorkTab(index) {
+    workActiveIndex = index;
+    workHistoryTabsEl.querySelectorAll('.wh-tab').forEach(t => {
+      t.classList.toggle('active', Number(t.getAttribute('data-index')) === index);
+    });
+    workHistoryPanelsEl.querySelectorAll('.wh-panel').forEach(p => {
+      p.style.display = Number(p.getAttribute('data-index')) === index ? '' : 'none';
+    });
+  }
+
+  function buildWorkPanel(entry, index) {
+    const panel = document.createElement('div');
+    panel.className = 'wh-panel';
+    panel.setAttribute('data-index', String(index));
+
+    const grid = document.createElement('div');
+    grid.className = 'wh-panel-grid';
+
+    // Job title
+    const jt = whFieldRow(whText('wh_jobTitle'), true, null);
+    const jtInput = document.createElement('input');
+    jtInput.type = 'text';
+    jtInput.placeholder = whText('wh_ph_jobTitle');
+    jtInput.value = entry.jobTitle;
+    jtInput.addEventListener('input', () => {
+      entry.jobTitle = jtInput.value;
+      updateTabLabel(index);
+      syncWorkHistoryHiddenField();
+      saveDraft();
+    });
+    jt.field.appendChild(jtInput);
+    grid.appendChild(jt.field);
+
+    // Employer
+    const em = whFieldRow(whText('wh_employer'), true, null);
+    const emInput = document.createElement('input');
+    emInput.type = 'text';
+    emInput.placeholder = whText('wh_ph_employer');
+    emInput.value = entry.employer;
+    emInput.addEventListener('input', () => {
+      entry.employer = emInput.value;
+      syncWorkHistoryHiddenField();
+      saveDraft();
+    });
+    em.field.appendChild(emInput);
+    grid.appendChild(em.field);
+
+    // Location
+    const loc = whFieldRow(whText('wh_location'), false, whText('optional'));
+    const locInput = document.createElement('input');
+    locInput.type = 'text';
+    locInput.placeholder = whText('wh_ph_location');
+    locInput.value = entry.location;
+    locInput.addEventListener('input', () => {
+      entry.location = locInput.value;
+      syncWorkHistoryHiddenField();
+      saveDraft();
+    });
+    loc.field.appendChild(locInput);
+    grid.appendChild(loc.field);
+
+    // Start date
+    const st = whFieldRow(whText('wh_startDate'), false, null);
+    const stInput = document.createElement('input');
+    stInput.type = 'month';
+    stInput.value = entry.start;
+    stInput.addEventListener('change', () => {
+      entry.start = stInput.value;
+      syncWorkHistoryHiddenField();
+      saveDraft();
+    });
+    st.field.appendChild(stInput);
+    grid.appendChild(st.field);
+
+    // End date + "currently work here"
+    const en = whFieldRow(whText('wh_endDate'), false, null);
+    const enInput = document.createElement('input');
+    enInput.type = 'month';
+    enInput.value = entry.end;
+    enInput.disabled = entry.current;
+    enInput.addEventListener('change', () => {
+      entry.end = enInput.value;
+      syncWorkHistoryHiddenField();
+      saveDraft();
+    });
+    en.field.appendChild(enInput);
+    const curLabel = document.createElement('label');
+    curLabel.className = 'wh-current-check';
+    const curInput = document.createElement('input');
+    curInput.type = 'checkbox';
+    curInput.checked = entry.current;
+    const curSpan = document.createElement('span');
+    curSpan.textContent = whText('wh_currentRole');
+    curInput.addEventListener('change', () => {
+      entry.current = curInput.checked;
+      enInput.disabled = curInput.checked;
+      if (curInput.checked) { enInput.value = ''; entry.end = ''; }
+      syncWorkHistoryHiddenField();
+      saveDraft();
+    });
+    curLabel.appendChild(curInput);
+    curLabel.appendChild(curSpan);
+    en.field.appendChild(curLabel);
+    grid.appendChild(en.field);
+
+    // Duties
+    const du = whFieldRow(whText('wh_duties'), true, null);
+    du.field.classList.add('full');
+    const duHelp = document.createElement('p');
+    duHelp.className = 'help-text';
+    duHelp.textContent = whText('wh_help_duties');
+    du.field.appendChild(duHelp);
+    const duInput = document.createElement('textarea');
+    duInput.rows = 3;
+    duInput.placeholder = whText('wh_ph_duties');
+    duInput.value = entry.duties;
+    duInput.addEventListener('input', () => {
+      entry.duties = duInput.value;
+      syncWorkHistoryHiddenField();
+      saveDraft();
+    });
+    du.field.appendChild(duInput);
+    grid.appendChild(du.field);
+
+    panel.appendChild(grid);
+
+    if (workEntries.length > 1) {
+      const footer = document.createElement('div');
+      footer.className = 'wh-panel-footer';
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'wh-remove-role-btn';
+      removeBtn.textContent = whText('wh_removeRole');
+      removeBtn.addEventListener('click', () => removeWorkEntry(index));
+      footer.appendChild(removeBtn);
+      panel.appendChild(footer);
+    }
+
+    return panel;
+  }
+
+  function renderWorkHistory() {
+    workHistoryTabsEl.innerHTML = '';
+    workEntries.forEach((entry, i) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'wh-tab' + (i === workActiveIndex ? ' active' : '');
+      tab.setAttribute('data-index', String(i));
+
+      const num = document.createElement('span');
+      num.className = 'wh-tab-num';
+      num.textContent = String(i + 1);
+      tab.appendChild(num);
+
+      const label = document.createElement('span');
+      label.className = 'wh-tab-label';
+      label.textContent = entry.jobTitle.trim() || whText('wh_roleTab').replace('{n}', i + 1);
+      tab.appendChild(label);
+
+      if (workEntries.length > 1) {
+        const removeBtn = document.createElement('span');
+        removeBtn.className = 'wh-tab-remove';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.setAttribute('role', 'button');
+        removeBtn.setAttribute('aria-label', 'Remove');
+        removeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removeWorkEntry(i);
+        });
+        tab.appendChild(removeBtn);
+      }
+
+      tab.addEventListener('click', () => setActiveWorkTab(i));
+      workHistoryTabsEl.appendChild(tab);
+    });
+
+    if (workEntries.length < WH_MAX_ENTRIES) {
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'wh-add-tab';
+      addBtn.textContent = '+ ' + whText('wh_addRole');
+      addBtn.addEventListener('click', addWorkEntry);
+      workHistoryTabsEl.appendChild(addBtn);
+    }
+
+    workHistoryPanelsEl.innerHTML = '';
+    workEntries.forEach((entry, i) => {
+      const panel = buildWorkPanel(entry, i);
+      if (i !== workActiveIndex) panel.style.display = 'none';
+      workHistoryPanelsEl.appendChild(panel);
+    });
+
+    syncWorkHistoryHiddenField();
+  }
+
+  function addWorkEntry() {
+    if (workEntries.length >= WH_MAX_ENTRIES) return;
+    workEntries.push(makeEmptyWorkEntry());
+    workActiveIndex = workEntries.length - 1;
+    renderWorkHistory();
+    saveDraft();
+  }
+
+  function removeWorkEntry(index) {
+    if (workEntries.length <= 1) return;
+    workEntries.splice(index, 1);
+    if (workActiveIndex >= workEntries.length) workActiveIndex = workEntries.length - 1;
+    renderWorkHistory();
+    saveDraft();
+  }
+
+  workEntries = [makeEmptyWorkEntry()];
+  renderWorkHistory();
+
+  // Every started role must be finished (or removed) before submit.
+  form.addEventListener('submit', (e) => {
+    const incompleteIndex = workEntries.findIndex(entry =>
+      !(entry.jobTitle.trim() && entry.employer.trim() && entry.duties.trim())
+    );
+    if (incompleteIndex !== -1) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showStatus('error', translations[currentLang].err_workHistoryRequired);
+      setActiveWorkTab(incompleteIndex);
+      workHistoryTabsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, true);
 
   const nationalitySelect = document.getElementById('nationalityStatus');
   const caricomBlock = document.getElementById('caricomBlock');
@@ -1999,6 +2475,9 @@
       });
       applyLanguage(currentLang);
       updateWorkAuthVisibility();
+      workEntries = [makeEmptyWorkEntry()];
+      workActiveIndex = 0;
+      renderWorkHistory();
       clearDraft();
       showConfirmation(applicationId);
 
@@ -2025,6 +2504,9 @@
     form.style.display = '';
     form.reset();
     updateWorkAuthVisibility();
+    workEntries = [makeEmptyWorkEntry()];
+    workActiveIndex = 0;
+    renderWorkHistory();
     updateProgress();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
@@ -2078,6 +2560,8 @@
   updateProgress();
   document.getElementById('langBtnEn').addEventListener('click', updateProgress);
   document.getElementById('langBtnEs').addEventListener('click', updateProgress);
+  document.getElementById('langBtnEn').addEventListener('click', renderWorkHistory);
+  document.getElementById('langBtnEs').addEventListener('click', renderWorkHistory);
 
   // ---- Language switch tooltip nudge (first-time visitors only) ----
   const langSwitch = document.getElementById('langSwitch');
@@ -2123,7 +2607,7 @@
   // ---- connection or accidental tab close doesn't lose typed progress. ----
   // ---- Files themselves are never saved this way, only text/selections. ----
   const DRAFT_KEY = 'pacrimApplicationDraft_v1';
-  const SIMPLE_FIELD_IDS = ['fullName', 'email', 'phone', 'roleCategory', 'yearsExperience', 'availability', 'workHistory', 'additionalNotes', 'permitExpiry', 'nationalityStatus'];
+  const SIMPLE_FIELD_IDS = ['fullName', 'email', 'phone', 'roleCategory', 'yearsExperience', 'availability', 'additionalNotes', 'permitExpiry', 'nationalityStatus'];
   const RADIO_NAMES = ['remoteSite', 'referencesAvailable', 'caricomSkillsCertificate', 'workPermitStatus', 'sponsorshipRequired'];
   const SELECT_OTHER_FIELDS = [
     { key: 'location', select: 'locationSelect', other: 'locationOtherInput' },
@@ -2162,6 +2646,7 @@
         otherValue: otherInput ? otherInput.value : ''
       };
     });
+    draft.workEntries = workEntries;
     return draft;
   }
 
@@ -2212,6 +2697,12 @@
       if (otherInput && saved.otherValue) otherInput.value = saved.otherValue;
       if (otherCheck) otherCheck.dispatchEvent(new Event('change'));
     });
+
+    if (Array.isArray(draft.workEntries) && draft.workEntries.length > 0) {
+      workEntries = draft.workEntries.map(e => Object.assign(makeEmptyWorkEntry(), e));
+      workActiveIndex = 0;
+      renderWorkHistory();
+    }
 
     updateWorkAuthVisibility();
     return true;
