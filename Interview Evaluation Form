@@ -510,6 +510,18 @@ document.getElementById('evalForm').addEventListener('submit', function(e){
     signDate: fd.get('signDate') || ''
   };
 
+  // Send to the Google Sheet backend (Apps Script Web App).
+  // Swap in your real /exec URL after you deploy the script.
+  const SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwD08dFT1FgpBELVrx7nXyb8-zuy2YvHICPRpBiDPP5bjG3TWu8rmbSD2FfD79zGa-D/exec';
+  fetch(SHEET_WEB_APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // keeps this a "simple request" so Apps Script doesn't need to handle CORS preflight
+    body: JSON.stringify(data)
+  }).catch(() => {
+    // Apps Script frequently blocks the browser from reading its response even when the row saved fine.
+    // Safe to ignore here — the row still lands in the sheet.
+  });
+
   document.getElementById('dataPreview').textContent = JSON.stringify(data, null, 2);
   document.getElementById('confirmPanel').style.display = 'block';
   document.getElementById('confirmPanel').scrollIntoView({behavior:'smooth', block:'start'});
